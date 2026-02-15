@@ -1,0 +1,458 @@
+//All credentials replaced.... Enter your credentials accordingly
+
+{
+  "name": "Task 28→ Ops Jaanu-Task 28 → Transition Audit Logging",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        48
+      ],
+      "id": "a217d2f5-156b-4de7-ae28-270311b56367",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4094a61-0640-4d63-8147-367a2477647d",
+              "name": "event_id",
+              "value": "evt_002",
+              "type": "string"
+            },
+            {
+              "id": "b89a4893-86cb-4e69-a018-3fffe5e348d9",
+              "name": "event_name",
+              "value": "CPU Spike",
+              "type": "string"
+            },
+            {
+              "id": "c8246100-7598-43c1-926f-336735bd472e",
+              "name": "source",
+              "value": "server_1",
+              "type": "string"
+            },
+            {
+              "id": "b819ae8e-0b4c-4e3c-bbd0-bf6187debd39",
+              "name": "status",
+              "value": "={{$json.toggle === \"true\" ? \"archived\" : \"received\"}}",
+              "type": "string"
+            },
+            {
+              "id": "6be9f999-03b2-4e2b-8eee-378b36fc0e16",
+              "name": "toggle",
+              "value": "false",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -352,
+        48
+      ],
+      "id": "756ffd16-069a-42e4-8eab-ebaed972b1ba",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, status\nFROM ops_events\nWHERE event_id = '{{$json.event_id}}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -144,
+        48
+      ],
+      "id": "a5e30cbe-a3cf-459e-8d37-3a9238aec7b6",
+      "name": "Fetch Current Event",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "ENTERYOURACCOUNT",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b9d105ed-6ae8-49e6-91ec-b033a81bbd39",
+              "leftValue": "={{$node[\"Edit Fields\"].json[\"toggle\"] === \"true\"}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        48
+      ],
+      "id": "07b79742-d4a8-4f11-a43b-ee82df21b606",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT allowed\nFROM ops_transition_rules\nWHERE from_status = '{{ $json.status }}'\nAND to_status = '{{ $node[\"Edit Fields\"].json[\"status\"] }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        48,
+        48
+      ],
+      "id": "94686bb9-72f1-4ce9-9ba9-86f6ba43f239",
+      "name": "Check Transition Rule",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "ENTERYOURACCOUNT",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ops_events",
+          "mode": "list",
+          "cachedResultName": "ops_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{$node[\"Fetch Current Event\"].json[\"id\"]}}",
+            "status": "={{$node[\"Edit Fields\"].json[\"status\"]}}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event_name",
+              "displayName": "event_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        608,
+        -112
+      ],
+      "id": "c3864164-6bd7-430e-b89a-a1154e3a6cbf",
+      "name": "Update rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "ENTERYOURACCOUNT",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "ENTERYOURCHANNELID",
+          "mode": "id"
+        },
+        "text": "=🚨 Invalid Status Transition Attempted\n\nEvent ID: {{$node[\"Edit Fields\"].json[\"event_id\"]}}\n\nCurrent Status: {{$node[\"Fetch Current Event\"].json[\"status\"]}}\n\nRequested Status: {{$node[\"Edit Fields\"].json[\"status\"]}}\n\nRule Found: {{$json.allowed ? \"Allowed\" : \"Not Allowed\"}}\n\nWorkflow: Task 27 — Dynamic Transition Validation\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        208
+      ],
+      "id": "aaa26147-4beb-4f7d-a161-f61acb7f0de8",
+      "name": "Send a message",
+      "webhookId": "xxxxxxxxxxxx",
+      "credentials": {
+        "slackApi": {
+          "id": "ENTERYOURACCOUNT",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ops_transition_audit",
+          "mode": "list",
+          "cachedResultName": "ops_transition_audit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "allowed": "={{ $json.allowed || false }}",
+            "event_id": "={{ $node[\"Edit Fields\"].json[\"event_id\"] }}",
+            "from_status": "={{ $node[\"Fetch Current Event\"].json[\"status\"] }}",
+            "to_status": "={{ $node[\"Edit Fields\"].json[\"status\"] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "from_status",
+              "displayName": "from_status",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "to_status",
+              "displayName": "to_status",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "allowed",
+              "displayName": "allowed",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "triggered_at",
+              "displayName": "triggered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        224,
+        48
+      ],
+      "id": "689f873f-ddf4-4a31-a600-5e143a77a5c9",
+      "name": "ops_transition_audit",
+      "credentials": {
+        "postgres": {
+          "id": "ENTERYOURACCOUNT",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Fetch Current Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Current Event": {
+      "main": [
+        [
+          {
+            "node": "Check Transition Rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Transition Rule": {
+      "main": [
+        [
+          {
+            "node": "ops_transition_audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ops_transition_audit": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e7a4fc60-5588-40c0-980f-1f7e3a226450",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "id": "RrKgIOkzMTtbPAwj",
+  "tags": []
+}
